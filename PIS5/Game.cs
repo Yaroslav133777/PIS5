@@ -137,8 +137,17 @@ public class Game
 
         var number = ReadInt("Номер объекта: ");
 
-        Console.Write("Новая строка (x y имя): ");
+        Console.Write("Новая строка (x y имя), пустая строка — удалить: ");
         var input = (Console.ReadLine() ?? "").Trim();
+
+        if (input == "")
+        {
+            level.Objects.RemoveAt(number - 1);
+            _storage.Save(level);
+            Console.WriteLine("Объект удалён.");
+            return;
+        }
+
         var parts = input.Split(' ');
 
         var type = LevelStorage.FromName(parts[2]);
