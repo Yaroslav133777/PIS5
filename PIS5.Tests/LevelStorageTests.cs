@@ -3,7 +3,7 @@ using Xunit;
 
 namespace PIS5.Tests;
 
-public class LevelStorageTests : IDisposable
+public class LevelStorageTests
 {
     private readonly string _rootDirectory;
     private readonly LevelStorage _storage;
@@ -87,12 +87,5 @@ public class LevelStorageTests : IDisposable
         Assert.Contains("first", names);
         Assert.Contains("second", names);
     }
-
-    public void Dispose()
-    {
-        if (Directory.Exists(_rootDirectory))
-        {
-            Directory.Delete(_rootDirectory, true);
-        }
-    }
+    
 }

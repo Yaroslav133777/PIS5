@@ -17,7 +17,7 @@ public class Game
             Console.WriteLine("2. Удалить уровень");
             Console.WriteLine("3. Изменить уровень");
 
-            var input = Console.ReadLine().Trim();
+            var input = Console.ReadLine()!.Trim();
 
             Console.WriteLine();
 
@@ -187,7 +187,7 @@ public class Game
     private string ReadName()
     {
         Console.Write("Название уровня: ");
-        return Console.ReadLine().Trim();
+        return Console.ReadLine()!.Trim();
     }
 
     private CellType? AskObjectType()
