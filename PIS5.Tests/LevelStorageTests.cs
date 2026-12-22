@@ -29,9 +29,9 @@ public class LevelStorageTests
     public void Save_WritesObjectsToFile()
     {
         var level = new Level("test", 2, 3);
-        level.AddObject(0, 0, CellType.Player);
-        level.AddObject(1, 0, CellType.Box);
-        level.AddObject(0, 1, CellType.Wall);
+        level.AddObject(1, 1, CellType.Player);
+        level.AddObject(2, 1, CellType.Box);
+        level.AddObject(1, 2, CellType.Wall);
 
         _storage.Save(level);
 
@@ -39,9 +39,9 @@ public class LevelStorageTests
         Assert.Equal(new[]
         {
             "2 3",
-            "0 0 игрок",
-            "1 0 ящик",
-            "0 1 стена"
+            "1 1 игрок",
+            "2 1 ящик",
+            "1 2 стена"
         }, File.ReadAllLines(path));
     }
 
@@ -49,9 +49,9 @@ public class LevelStorageTests
     public void Load_ReadsSavedLevel()
     {
         var level = new Level("test", 2, 3);
-        level.AddObject(0, 0, CellType.Player);
-        level.AddObject(1, 0, CellType.Box);
-        level.AddObject(0, 1, CellType.Wall);
+        level.AddObject(1, 1, CellType.Player);
+        level.AddObject(2, 1, CellType.Box);
+        level.AddObject(1, 2, CellType.Wall);
         _storage.Save(level);
 
         var loaded = _storage.Load("test");
@@ -60,9 +60,9 @@ public class LevelStorageTests
         Assert.Equal("test", loaded.Name);
         Assert.Equal(2, loaded.Height);
         Assert.Equal(3, loaded.Width);
-        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)?.Type);
-        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)?.Type);
-        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)?.Type);
+        Assert.Equal(CellType.Player, loaded.GetObject(1, 1)?.Type);
+        Assert.Equal(CellType.Box, loaded.GetObject(2, 1)?.Type);
+        Assert.Equal(CellType.Wall, loaded.GetObject(1, 2)?.Type);
     }
 
     [Fact]
@@ -80,9 +80,9 @@ public class LevelStorageTests
         Assert.NotNull(loaded);
         Assert.Equal(2, loaded.Height);
         Assert.Equal(3, loaded.Width);
-        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)?.Type);
-        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)?.Type);
-        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)?.Type);
+        Assert.Equal(CellType.Player, loaded.GetObject(1, 1)?.Type);
+        Assert.Equal(CellType.Box, loaded.GetObject(2, 1)?.Type);
+        Assert.Equal(CellType.Wall, loaded.GetObject(1, 2)?.Type);
     }
 
     [Fact]

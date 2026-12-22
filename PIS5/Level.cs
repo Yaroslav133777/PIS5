@@ -21,7 +21,7 @@ public class Level
 
     public bool AddObject(int x, int y, CellType cellType)
     {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
+        if (x < 1 || x > Width || y < 1 || y > Height)
             return false;
 
         if (GetObject(x, y) != null)

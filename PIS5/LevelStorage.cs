@@ -67,11 +67,11 @@ public class LevelStorage
                     var symbol = lines[y][x];
 
                     if (symbol == 'P')
-                        oldLevel.AddObject(x, y, CellType.Player);
+                        oldLevel.AddObject(x + 1, y + 1, CellType.Player);
                     else if (symbol == 'B')
-                        oldLevel.AddObject(x, y, CellType.Box);
+                        oldLevel.AddObject(x + 1, y + 1, CellType.Box);
                     else if (symbol == '#')
-                        oldLevel.AddObject(x, y, CellType.Wall);
+                        oldLevel.AddObject(x + 1, y + 1, CellType.Wall);
                 }
             }
 
