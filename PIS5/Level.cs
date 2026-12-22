@@ -2,55 +2,75 @@ namespace PIS5;
 
 public class Level
 {
-    private readonly CellType?[,] _cells;
-
     public string Name { get; }
     public int Height { get; }
     public int Width { get; }
+    public List<LevelObject> Objects { get; } = new List<LevelObject>();
 
     public Level(string name, int height, int width)
     {
         Name = name;
         Height = height;
         Width = width;
-        _cells = new CellType?[height, width];
     }
 
-    public CellType? GetCell(int x, int y)
+    public LevelObject? GetObject(int x, int y)
     {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return null;
+        foreach (var obj in Objects)
+        {
+            if (obj.X == x && obj.Y == y)
+                return obj;
+        }
 
-        return _cells[y, x];
+        return null;
     }
 
-    public bool SetCell(int x, int y, CellType cellType)
+    public bool AddObject(int x, int y, CellType cellType)
     {
         if (x < 0 || x >= Width || y < 0 || y >= Height)
             return false;
 
-        if (cellType == CellType.Player)
-        {
-            // Проверяем, нет ли уже игрока в другой клетке.
-            for (int row = 0; row < Height; row++)
-            {
-                for (int col = 0; col < Width; col++)
-                {
-                    if (_cells[row, col] == CellType.Player && (col != x || row != y))
-                        return false;
-                }
-            }
-        }
+        if (GetObject(x, y) != null)
+            return false;
 
-        _cells[y, x] = cellType;
+        if (cellType == CellType.Player && HasPlayer())
+            return false;
+
+        Objects.Add(new LevelObject { X = x, Y = y, Type = cellType });
         return true;
     }
 
-    public void RemoveCell(int x, int y)
+    public bool ChangeObject(int x, int y, CellType cellType)
     {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return;
+        var obj = GetObject(x, y);
+        if (obj == null)
+            return false;
 
-        _cells[y, x] = null;
+        if (cellType == CellType.Player && obj.Type != CellType.Player && HasPlayer())
+            return false;
+
+        obj.Type = cellType;
+        return true;
+    }
+
+    public bool RemoveObject(int x, int y)
+    {
+        var obj = GetObject(x, y);
+        if (obj == null)
+            return false;
+
+        Objects.Remove(obj);
+        return true;
+    }
+
+    private bool HasPlayer()
+    {
+        foreach (var obj in Objects)
+        {
+            if (obj.Type == CellType.Player)
+                return true;
+        }
+
+        return false;
     }
 }

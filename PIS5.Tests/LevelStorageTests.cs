@@ -26,26 +26,32 @@ public class LevelStorageTests
     }
 
     [Fact]
-    public void Save_WritesMatrixToFile()
+    public void Save_WritesObjectsToFile()
     {
         var level = new Level("test", 2, 3);
-        level.SetCell(0, 0, CellType.Player);
-        level.SetCell(1, 0, CellType.Box);
-        level.SetCell(0, 1, CellType.Wall);
+        level.AddObject(0, 0, CellType.Player);
+        level.AddObject(1, 0, CellType.Box);
+        level.AddObject(0, 1, CellType.Wall);
 
         _storage.Save(level);
 
         var path = Path.Combine(_rootDirectory, "levels", "test.txt");
-        Assert.Equal(new[] { "PB.", "#.." }, File.ReadAllLines(path));
+        Assert.Equal(new[]
+        {
+            "2 3",
+            "0 0 игрок",
+            "1 0 ящик",
+            "0 1 стена"
+        }, File.ReadAllLines(path));
     }
 
     [Fact]
     public void Load_ReadsSavedLevel()
     {
         var level = new Level("test", 2, 3);
-        level.SetCell(0, 0, CellType.Player);
-        level.SetCell(1, 0, CellType.Box);
-        level.SetCell(0, 1, CellType.Wall);
+        level.AddObject(0, 0, CellType.Player);
+        level.AddObject(1, 0, CellType.Box);
+        level.AddObject(0, 1, CellType.Wall);
         _storage.Save(level);
 
         var loaded = _storage.Load("test");
@@ -54,9 +60,9 @@ public class LevelStorageTests
         Assert.Equal("test", loaded!.Name);
         Assert.Equal(2, loaded.Height);
         Assert.Equal(3, loaded.Width);
-        Assert.Equal(CellType.Player, loaded.GetCell(0, 0));
-        Assert.Equal(CellType.Box, loaded.GetCell(1, 0));
-        Assert.Equal(CellType.Wall, loaded.GetCell(0, 1));
+        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)!.Type);
+        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)!.Type);
+        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)!.Type);
     }
 
     [Fact]
@@ -87,5 +93,4 @@ public class LevelStorageTests
         Assert.Contains("first", names);
         Assert.Contains("second", names);
     }
-    
 }

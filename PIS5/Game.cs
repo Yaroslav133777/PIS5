@@ -75,14 +75,14 @@ public class Game
                 continue;
             }
 
-            var type = GetCellType(parts[2]);
+            var type = LevelStorage.FromName(parts[2]);
             if (type == null)
             {
                 Console.WriteLine("Неизвестный объект. Используйте: игрок, стена, ящик.");
                 continue;
             }
 
-            if (!level.SetCell(x, y, type.Value))
+            if (!level.AddObject(x, y, type.Value))
             {
                 Console.WriteLine("Не удалось поставить объект.");
                 continue;
@@ -145,8 +145,11 @@ public class Game
             if (y == null)
                 break;
 
-            var current = level.GetCell(x.Value, y.Value);
-            Console.WriteLine($"В клетке ({x}, {y}): {LevelStorage.ToChar(current)}");
+            var current = level.GetObject(x.Value, y.Value);
+            if (current == null)
+                Console.WriteLine($"В клетке ({x}, {y}): пусто");
+            else
+                Console.WriteLine($"В клетке ({x}, {y}): {LevelStorage.ToName(current.Type)}");
             Console.WriteLine("1. Добавить объект");
             Console.WriteLine("2. Удалить объект");
             Console.WriteLine("3. Изменить объект");
@@ -171,7 +174,7 @@ public class Game
 
             if (action.Value == 2)
             {
-                level.RemoveCell(x.Value, y.Value);
+                level.RemoveObject(x.Value, y.Value);
                 changed = true;
                 continue;
             }
@@ -180,14 +183,16 @@ public class Game
             if (newType == null)
                 continue;
 
-            if (level.SetCell(x.Value, y.Value, newType.Value))
-            {
-                changed = true;
-            }
+            bool result;
+            if (action.Value == 1)
+                result = level.AddObject(x.Value, y.Value, newType.Value);
             else
-            {
+                result = level.ChangeObject(x.Value, y.Value, newType.Value);
+
+            if (result)
+                changed = true;
+            else
                 Console.WriteLine("Не удалось поставить объект: в уровне уже есть игрок.");
-            }
         }
 
         if (!changed)
@@ -246,20 +251,6 @@ public class Game
         return CellType.Wall;
     }
 
-    private CellType? GetCellType(string name)
-    {
-        name = name.ToLower();
-
-        if (name == "игрок" || name == "p" || name == "player")
-            return CellType.Player;
-        if (name == "стена" || name == "#" || name == "wall")
-            return CellType.Wall;
-        if (name == "ящик" || name == "b" || name == "box")
-            return CellType.Box;
-
-        return null;
-    }
-
     private int? ReadInt(string prompt, int min, int max)
     {
         while (true)
@@ -284,19 +275,15 @@ public class Game
         Console.WriteLine();
         Console.WriteLine($"Уровень \"{level.Name}\" ({level.Width}x{level.Height}):");
 
-        Console.Write("   ");
-        for (var x = 0; x < level.Width; x++)
-            Console.Write(x % 10);
-        Console.WriteLine();
-
-        for (var y = 0; y < level.Height; y++)
+        if (level.Objects.Count == 0)
         {
-            Console.Write($"{y,2} ");
-            for (var x = 0; x < level.Width; x++)
-                Console.Write(LevelStorage.ToChar(level.GetCell(x, y)));
-            Console.WriteLine();
+            Console.WriteLine("Объектов нет.");
+            return;
         }
 
-        Console.WriteLine("Обозначения: P — игрок, B — ящик, # — стена, . — пусто.");
+        foreach (var obj in level.Objects)
+        {
+            Console.WriteLine($"{obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
+        }
     }
 }

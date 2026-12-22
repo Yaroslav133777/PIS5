@@ -16,64 +16,68 @@ public class LevelTests
     }
 
     [Fact]
-    public void NewLevel_AllCellsAreEmpty()
+    public void NewLevel_HasNoObjects()
     {
         var level = new Level("test", 2, 3);
 
-        for (var y = 0; y < level.Height; y++)
-        {
-            for (var x = 0; x < level.Width; x++)
-            {
-                Assert.Null(level.GetCell(x, y));
-            }
-        }
+        Assert.Empty(level.Objects);
     }
 
     [Fact]
-    public void SetCell_PlacesPlayerWallAndBox()
+    public void AddObject_PlacesPlayerWallAndBox()
     {
         var level = new Level("test", 1, 3);
 
-        level.SetCell(0, 0, CellType.Player);
-        level.SetCell(1, 0, CellType.Wall);
-        level.SetCell(2, 0, CellType.Box);
+        level.AddObject(0, 0, CellType.Player);
+        level.AddObject(1, 0, CellType.Wall);
+        level.AddObject(2, 0, CellType.Box);
 
-        Assert.Equal(CellType.Player, level.GetCell(0, 0));
-        Assert.Equal(CellType.Wall, level.GetCell(1, 0));
-        Assert.Equal(CellType.Box, level.GetCell(2, 0));
+        Assert.Equal(CellType.Player, level.GetObject(0, 0)!.Type);
+        Assert.Equal(CellType.Wall, level.GetObject(1, 0)!.Type);
+        Assert.Equal(CellType.Box, level.GetObject(2, 0)!.Type);
     }
 
     [Fact]
-    public void SetCell_ChangesAndRemovesObject()
+    public void ChangeAndRemoveObject()
     {
         var level = new Level("test", 2, 2);
 
-        level.SetCell(1, 1, CellType.Wall);
-        level.SetCell(1, 1, CellType.Box);
-        Assert.Equal(CellType.Box, level.GetCell(1, 1));
+        level.AddObject(1, 1, CellType.Wall);
+        level.ChangeObject(1, 1, CellType.Box);
+        Assert.Equal(CellType.Box, level.GetObject(1, 1)!.Type);
 
-        level.RemoveCell(1, 1);
-        Assert.Null(level.GetCell(1, 1));
+        level.RemoveObject(1, 1);
+        Assert.Null(level.GetObject(1, 1));
     }
 
     [Fact]
-    public void SetCell_SecondPlayer_ReturnsFalse()
+    public void AddObject_SecondPlayer_ReturnsFalse()
     {
         var level = new Level("test", 2, 2);
-        level.SetCell(0, 0, CellType.Player);
+        level.AddObject(0, 0, CellType.Player);
 
-        var result = level.SetCell(1, 0, CellType.Player);
+        var result = level.AddObject(1, 0, CellType.Player);
 
         Assert.False(result);
-        Assert.Null(level.GetCell(1, 0));
+        Assert.Null(level.GetObject(1, 0));
     }
 
     [Fact]
-    public void SetCell_OutsideField_ReturnsFalse()
+    public void AddObject_OutsideField_ReturnsFalse()
     {
         var level = new Level("test", 2, 2);
 
-        Assert.False(level.SetCell(2, 0, CellType.Wall));
-        Assert.False(level.SetCell(0, 2, CellType.Wall));
+        Assert.False(level.AddObject(2, 0, CellType.Wall));
+        Assert.False(level.AddObject(0, 2, CellType.Wall));
+    }
+
+    [Fact]
+    public void AddObject_OccupiedCell_ReturnsFalse()
+    {
+        var level = new Level("test", 2, 2);
+        level.AddObject(0, 0, CellType.Wall);
+
+        Assert.False(level.AddObject(0, 0, CellType.Box));
+        Assert.Equal(CellType.Wall, level.GetObject(0, 0)!.Type);
     }
 }

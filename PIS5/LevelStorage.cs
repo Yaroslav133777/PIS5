@@ -20,15 +20,12 @@ public class LevelStorage
         {
             Directory.CreateDirectory(LevelsDirectory);
 
-            var lines = new string[level.Height];
-            for (int y = 0; y < level.Height; y++)
+            var lines = new List<string>();
+            lines.Add(level.Height + " " + level.Width);
+
+            foreach (var obj in level.Objects)
             {
-                string line = "";
-                for (int x = 0; x < level.Width; x++)
-                {
-                    line += ToChar(level.GetCell(x, y));
-                }
-                lines[y] = line;
+                lines.Add(obj.X + " " + obj.Y + " " + ToName(obj.Type));
             }
 
             File.WriteAllLines(GetLevelPath(level.Name), lines);
@@ -45,21 +42,24 @@ public class LevelStorage
         try
         {
             string[] lines = File.ReadAllLines(GetLevelPath(name));
-            int width = lines[0].Length;
-            var level = new Level(name, lines.Length, width);
+            string[] size = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            int height = int.Parse(size[0]);
+            int width = int.Parse(size[1]);
 
-            for (int y = 0; y < lines.Length; y++)
+            var level = new Level(name, height, width);
+
+            for (int i = 1; i < lines.Length; i++)
             {
-                for (int x = 0; x < lines[y].Length; x++)
-                {
-                    char symbol = lines[y][x];
-                    if (symbol == 'P')
-                        level.SetCell(x, y, CellType.Player);
-                    else if (symbol == 'B')
-                        level.SetCell(x, y, CellType.Box);
-                    else if (symbol == '#')
-                        level.SetCell(x, y, CellType.Wall);
-                }
+                string[] parts = lines[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                int x = int.Parse(parts[0]);
+                int y = int.Parse(parts[1]);
+
+                var type = FromName(parts[2]);
+                if (type == null)
+                    return null;
+
+                if (!level.AddObject(x, y, type.Value))
+                    return null;
             }
 
             return level;
@@ -105,18 +105,28 @@ public class LevelStorage
         return names;
     }
 
-    public static char ToChar(CellType? cellType)
+    public static string ToName(CellType cellType)
     {
-        if (cellType == null)
-            return '.';
         if (cellType == CellType.Player)
-            return 'P';
-        if (cellType == CellType.Box)
-            return 'B';
+            return "игрок";
         if (cellType == CellType.Wall)
-            return '#';
+            return "стена";
 
-        return '.';
+        return "ящик";
+    }
+
+    public static CellType? FromName(string name)
+    {
+        name = name.ToLower();
+
+        if (name == "игрок" || name == "p" || name == "player")
+            return CellType.Player;
+        if (name == "стена" || name == "#" || name == "wall")
+            return CellType.Wall;
+        if (name == "ящик" || name == "b" || name == "box")
+            return CellType.Box;
+
+        return null;
     }
 
     private string GetLevelPath(string name)
