@@ -53,6 +53,44 @@ public class Game
 
         var level = new Level(name, height.Value, width.Value);
 
+        Console.WriteLine("Добавляйте объекты в формате: x y имя (игрок, стена, ящик).");
+        Console.WriteLine("Для завершения введите «нет».");
+
+        while (true)
+        {
+            Console.Write("Объект: ");
+            var input = Console.ReadLine()!.Trim();
+            if (input.ToLower() == "нет")
+                break;
+
+            string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length != 3)
+            {
+                Console.WriteLine("Формат: x y имя");
+                continue;
+            }
+
+            int x;
+            int y;
+            if (!int.TryParse(parts[0], out x) || !int.TryParse(parts[1], out y))
+            {
+                Console.WriteLine("Координаты должны быть числами.");
+                continue;
+            }
+
+            var type = GetCellType(parts[2]);
+            if (type == null)
+            {
+                Console.WriteLine("Неизвестный объект. Используйте: игрок, стена, ящик.");
+                continue;
+            }
+
+            if (!level.SetCell(x, y, type.Value))
+            {
+                Console.WriteLine("Не удалось поставить объект.");
+            }
+        }
+
         if (!_storage.Save(level))
         {
             Console.WriteLine("Не удалось сохранить уровень.");
@@ -203,6 +241,20 @@ public class Game
             return CellType.Box;
 
         return CellType.Wall;
+    }
+
+    private CellType? GetCellType(string name)
+    {
+        name = name.ToLower();
+
+        if (name == "игрок" || name == "p" || name == "player")
+            return CellType.Player;
+        if (name == "стена" || name == "#" || name == "wall")
+            return CellType.Wall;
+        if (name == "ящик" || name == "b" || name == "box")
+            return CellType.Box;
+
+        return null;
     }
 
     private int? ReadInt(string prompt, int min, int max)
