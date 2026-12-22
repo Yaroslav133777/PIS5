@@ -32,9 +32,9 @@ public class LevelTests
         level.AddObject(1, 0, CellType.Wall);
         level.AddObject(2, 0, CellType.Box);
 
-        Assert.Equal(CellType.Player, level.GetObject(0, 0)!.Type);
-        Assert.Equal(CellType.Wall, level.GetObject(1, 0)!.Type);
-        Assert.Equal(CellType.Box, level.GetObject(2, 0)!.Type);
+        Assert.Equal(CellType.Player, level.GetObject(0, 0)?.Type);
+        Assert.Equal(CellType.Wall, level.GetObject(1, 0)?.Type);
+        Assert.Equal(CellType.Box, level.GetObject(2, 0)?.Type);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class LevelTests
 
         level.AddObject(1, 1, CellType.Wall);
         level.ChangeObject(1, 1, CellType.Box);
-        Assert.Equal(CellType.Box, level.GetObject(1, 1)!.Type);
+        Assert.Equal(CellType.Box, level.GetObject(1, 1)?.Type);
 
         level.RemoveObject(1, 1);
         Assert.Null(level.GetObject(1, 1));
@@ -78,6 +78,6 @@ public class LevelTests
         level.AddObject(0, 0, CellType.Wall);
 
         Assert.False(level.AddObject(0, 0, CellType.Box));
-        Assert.Equal(CellType.Wall, level.GetObject(0, 0)!.Type);
+        Assert.Equal(CellType.Wall, level.GetObject(0, 0)?.Type);
     }
 }

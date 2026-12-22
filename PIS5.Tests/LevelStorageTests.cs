@@ -57,12 +57,12 @@ public class LevelStorageTests
         var loaded = _storage.Load("test");
 
         Assert.NotNull(loaded);
-        Assert.Equal("test", loaded!.Name);
+        Assert.Equal("test", loaded.Name);
         Assert.Equal(2, loaded.Height);
         Assert.Equal(3, loaded.Width);
-        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)!.Type);
-        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)!.Type);
-        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)!.Type);
+        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)?.Type);
+        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)?.Type);
+        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)?.Type);
     }
 
     [Fact]

@@ -9,10 +9,7 @@ public class LevelStorage
         _rootDirectory = rootDirectory;
     }
 
-    public string LevelsDirectory
-    {
-        get { return Path.Combine(_rootDirectory, "levels"); }
-    }
+    public string LevelsDirectory => Path.Combine(_rootDirectory, "levels");
 
     public bool Save(Level level)
     {
@@ -24,9 +21,7 @@ public class LevelStorage
             lines.Add(level.Height + " " + level.Width);
 
             foreach (var obj in level.Objects)
-            {
                 lines.Add(obj.X + " " + obj.Y + " " + ToName(obj.Type));
-            }
 
             File.WriteAllLines(GetLevelPath(level.Name), lines);
             return true;
@@ -41,24 +36,18 @@ public class LevelStorage
     {
         try
         {
-            string[] lines = File.ReadAllLines(GetLevelPath(name));
-            string[] size = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            int height = int.Parse(size[0]);
-            int width = int.Parse(size[1]);
+            var lines = File.ReadAllLines(GetLevelPath(name));
+            var size = lines[0].Split(' ');
+            var level = new Level(name, int.Parse(size[0]), int.Parse(size[1]));
 
-            var level = new Level(name, height, width);
-
-            for (int i = 1; i < lines.Length; i++)
+            for (var i = 1; i < lines.Length; i++)
             {
-                string[] parts = lines[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                int x = int.Parse(parts[0]);
-                int y = int.Parse(parts[1]);
-
+                var parts = lines[i].Split(' ');
                 var type = FromName(parts[2]);
                 if (type == null)
                     return null;
 
-                if (!level.AddObject(x, y, type.Value))
+                if (!level.AddObject(int.Parse(parts[0]), int.Parse(parts[1]), type.Value))
                     return null;
             }
 
@@ -85,24 +74,17 @@ public class LevelStorage
 
     public List<string> GetLevelNames()
     {
-        var names = new List<string>();
-
         try
         {
-            string[] files = Directory.GetFiles(LevelsDirectory, "*.txt");
-            foreach (string file in files)
-            {
-                names.Add(Path.GetFileNameWithoutExtension(file));
-            }
-
-            names.Sort();
+            return Directory.GetFiles(LevelsDirectory, "*.txt")
+                .Select(file => Path.GetFileNameWithoutExtension(file))
+                .OrderBy(name => name)
+                .ToList();
         }
         catch
         {
             return new List<string>();
         }
-
-        return names;
     }
 
     public static string ToName(CellType cellType)
@@ -119,11 +101,11 @@ public class LevelStorage
     {
         name = name.ToLower();
 
-        if (name == "игрок" || name == "p" || name == "player")
+        if (name == "игрок")
             return CellType.Player;
-        if (name == "стена" || name == "#" || name == "wall")
+        if (name == "стена")
             return CellType.Wall;
-        if (name == "ящик" || name == "b" || name == "box")
+        if (name == "ящик")
             return CellType.Box;
 
         return null;

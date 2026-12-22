@@ -16,13 +16,7 @@ public class Level
 
     public LevelObject? GetObject(int x, int y)
     {
-        foreach (var obj in Objects)
-        {
-            if (obj.X == x && obj.Y == y)
-                return obj;
-        }
-
-        return null;
+        return Objects.Find(obj => obj.X == x && obj.Y == y);
     }
 
     public bool AddObject(int x, int y, CellType cellType)
@@ -33,7 +27,7 @@ public class Level
         if (GetObject(x, y) != null)
             return false;
 
-        if (cellType == CellType.Player && HasPlayer())
+        if (cellType == CellType.Player && Objects.Exists(obj => obj.Type == CellType.Player))
             return false;
 
         Objects.Add(new LevelObject { X = x, Y = y, Type = cellType });
@@ -46,7 +40,7 @@ public class Level
         if (obj == null)
             return false;
 
-        if (cellType == CellType.Player && obj.Type != CellType.Player && HasPlayer())
+        if (cellType == CellType.Player && obj.Type != CellType.Player && Objects.Exists(o => o.Type == CellType.Player))
             return false;
 
         obj.Type = cellType;
@@ -61,16 +55,5 @@ public class Level
 
         Objects.Remove(obj);
         return true;
-    }
-
-    private bool HasPlayer()
-    {
-        foreach (var obj in Objects)
-        {
-            if (obj.Type == CellType.Player)
-                return true;
-        }
-
-        return false;
     }
 }

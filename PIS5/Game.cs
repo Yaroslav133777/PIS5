@@ -17,7 +17,7 @@ public class Game
             Console.WriteLine("2. Удалить уровень");
             Console.WriteLine("3. Изменить уровень");
 
-            var input = Console.ReadLine()!.Trim();
+            var input = (Console.ReadLine() ?? "").Trim();
 
             Console.WriteLine();
 
@@ -41,26 +41,22 @@ public class Game
 
     private void AddLevel()
     {
-        var name = ReadName();
+        Console.Write("Название уровня: ");
+        var name = (Console.ReadLine() ?? "").Trim();
 
-        var height = ReadInt("Высота поля: ", 1, int.MaxValue);
-        if (height == null)
-            return;
+        var height = ReadInt("Высота поля: ");
+        var width = ReadInt("Ширина поля: ");
 
-        var width = ReadInt("Ширина поля: ", 1, int.MaxValue);
-        if (width == null)
-            return;
-
-        var level = new Level(name, height.Value, width.Value);
+        var level = new Level(name, height, width);
 
         Console.WriteLine("Добавляйте объекты в формате: x y имя (игрок, стена, ящик).");
 
         while (true)
         {
             Console.Write("Объект (x y имя): ");
-            var input = Console.ReadLine()!.Trim();
+            var input = (Console.ReadLine() ?? "").Trim();
+            var parts = input.Split(' ');
 
-            string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length != 3)
             {
                 Console.WriteLine("Формат: x y имя");
@@ -89,7 +85,7 @@ public class Game
             }
 
             Console.Write("Добавить ещё объект? (да/нет): ");
-            var answer = Console.ReadLine()!.Trim().ToLower();
+            var answer = (Console.ReadLine() ?? "").Trim().ToLower();
             if (answer == "нет")
                 break;
         }
@@ -106,7 +102,7 @@ public class Game
     private void DeleteLevel()
     {
         var name = ChooseLevel("Какой уровень удалить?");
-        if (name == null)
+        if (name == "")
             return;
 
         if (!_storage.Delete(name))
@@ -121,7 +117,7 @@ public class Game
     private void EditLevel()
     {
         var name = ChooseLevel("Какой уровень изменить?");
-        if (name == null)
+        if (name == "")
             return;
 
         var level = _storage.Load(name);
@@ -137,62 +133,61 @@ public class Game
         {
             PrintLevel(level);
 
-            var x = ReadInt("x (-1 — закончить): ", -1, level.Width - 1);
-            if (x == null || x == -1)
+            var x = ReadInt("x (-1 — закончить): ");
+            if (x == -1)
                 break;
 
-            var y = ReadInt($"y (0..{level.Height - 1}): ", 0, level.Height - 1);
-            if (y == null)
-                break;
+            var y = ReadInt("y: ");
 
-            var current = level.GetObject(x.Value, y.Value);
+            var current = level.GetObject(x, y);
             if (current == null)
                 Console.WriteLine($"В клетке ({x}, {y}): пусто");
             else
                 Console.WriteLine($"В клетке ({x}, {y}): {LevelStorage.ToName(current.Type)}");
+
             Console.WriteLine("1. Добавить объект");
             Console.WriteLine("2. Удалить объект");
             Console.WriteLine("3. Изменить объект");
 
-            var action = ReadInt("Действие (0 — отмена): ", 0, 3);
-            if (action == null)
-                break;
-            if (action.Value == 0)
+            var action = ReadInt("Действие (0 — отмена): ");
+            if (action == 0)
                 continue;
 
-            if (action.Value == 1 && current != null)
+            if (action == 1 && current != null)
             {
-                Console.WriteLine("Клетка уже занята. Для замены объекта выберите «Изменить объект».");
+                Console.WriteLine("Клетка уже занята.");
                 continue;
             }
 
-            if ((action.Value == 2 || action.Value == 3) && current == null)
+            if ((action == 2 || action == 3) && current == null)
             {
                 Console.WriteLine("В клетке нет объекта.");
                 continue;
             }
 
-            if (action.Value == 2)
+            if (action == 2)
             {
-                level.RemoveObject(x.Value, y.Value);
+                level.RemoveObject(x, y);
                 changed = true;
                 continue;
             }
 
             var newType = AskObjectType();
-            if (newType == null)
-                continue;
 
-            bool result;
-            if (action.Value == 1)
-                result = level.AddObject(x.Value, y.Value, newType.Value);
+            if (action == 1)
+            {
+                if (level.AddObject(x, y, newType))
+                    changed = true;
+                else
+                    Console.WriteLine("Не удалось поставить объект.");
+            }
             else
-                result = level.ChangeObject(x.Value, y.Value, newType.Value);
-
-            if (result)
-                changed = true;
-            else
-                Console.WriteLine("Не удалось поставить объект: в уровне уже есть игрок.");
+            {
+                if (level.ChangeObject(x, y, newType))
+                    changed = true;
+                else
+                    Console.WriteLine("Не удалось изменить объект.");
+            }
         }
 
         if (!changed)
@@ -210,63 +205,56 @@ public class Game
         Console.WriteLine($"Изменения сохранены в levels/{name}.txt.");
     }
 
-    private string? ChooseLevel(string title)
+    private string ChooseLevel(string title)
     {
         var names = _storage.GetLevelNames();
         if (names.Count == 0)
         {
             Console.WriteLine("Уровней пока нет.");
-            return null;
+            return "";
         }
 
         Console.WriteLine(title);
         for (var i = 0; i < names.Count; i++)
             Console.WriteLine($"{i + 1}. {names[i]}");
 
-        var number = ReadInt("Номер уровня (0 — отмена): ", 0, names.Count);
-        if (number == null || number == 0)
-            return null;
+        var number = ReadInt("Номер уровня (0 — отмена): ");
+        if (number == 0)
+            return "";
 
-        return names[number.Value - 1];
+        return names[number - 1];
     }
 
-    private string ReadName()
+    private CellType AskObjectType()
     {
-        Console.Write("Название уровня: ");
-        return Console.ReadLine()!.Trim();
+        while (true)
+        {
+            Console.WriteLine("Тип объекта: 1 — игрок, 2 — ящик, 3 — стена.");
+            var choice = ReadInt("Тип: ");
+
+            if (choice == 1)
+                return CellType.Player;
+            if (choice == 2)
+                return CellType.Box;
+            if (choice == 3)
+                return CellType.Wall;
+
+            Console.WriteLine("Нет такого типа.");
+        }
     }
 
-    private CellType? AskObjectType()
-    {
-        Console.WriteLine("Тип объекта: 1 — игрок (P), 2 — ящик (B), 3 — стена (#).");
-        var choice = ReadInt("Тип: ", 1, 3);
-        if (choice == null)
-            return null;
-
-        if (choice.Value == 1)
-            return CellType.Player;
-        if (choice.Value == 2)
-            return CellType.Box;
-
-        return CellType.Wall;
-    }
-
-    private int? ReadInt(string prompt, int min, int max)
+    private int ReadInt(string prompt)
     {
         while (true)
         {
             Console.Write(prompt);
-            var input = Console.ReadLine();
-            if (input == null)
-                return null;
+            var input = (Console.ReadLine() ?? "").Trim();
 
-            if (int.TryParse(input.Trim(), out var value) && value >= min && value <= max)
+            int value;
+            if (int.TryParse(input, out value))
                 return value;
 
-            if (max == int.MaxValue)
-                Console.WriteLine($"Введите целое число не меньше {min}.");
-            else
-                Console.WriteLine($"Введите целое число от {min} до {max}.");
+            Console.WriteLine("Введите число.");
         }
     }
 
@@ -282,8 +270,6 @@ public class Game
         }
 
         foreach (var obj in level.Objects)
-        {
             Console.WriteLine($"{obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
-        }
     }
 }
