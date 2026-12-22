@@ -66,6 +66,26 @@ public class LevelStorageTests
     }
 
     [Fact]
+    public void Load_ReadsOldMatrixFile()
+    {
+        Directory.CreateDirectory(_storage.LevelsDirectory);
+        File.WriteAllLines(Path.Combine(_storage.LevelsDirectory, "old.txt"), new[]
+        {
+            "PB.",
+            "#.."
+        });
+
+        var loaded = _storage.Load("old");
+
+        Assert.NotNull(loaded);
+        Assert.Equal(2, loaded.Height);
+        Assert.Equal(3, loaded.Width);
+        Assert.Equal(CellType.Player, loaded.GetObject(0, 0)?.Type);
+        Assert.Equal(CellType.Box, loaded.GetObject(1, 0)?.Type);
+        Assert.Equal(CellType.Wall, loaded.GetObject(0, 1)?.Type);
+    }
+
+    [Fact]
     public void Delete_RemovesLevelFile()
     {
         _storage.Save(new Level("test", 1, 1));

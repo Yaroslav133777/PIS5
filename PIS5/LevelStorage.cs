@@ -38,20 +38,44 @@ public class LevelStorage
         {
             var lines = File.ReadAllLines(GetLevelPath(name));
             var size = lines[0].Split(' ');
-            var level = new Level(name, int.Parse(size[0]), int.Parse(size[1]));
 
-            for (var i = 1; i < lines.Length; i++)
+            if (size.Length == 2)
             {
-                var parts = lines[i].Split(' ');
-                var type = FromName(parts[2]);
-                if (type == null)
-                    return null;
+                var level = new Level(name, int.Parse(size[0]), int.Parse(size[1]));
 
-                if (!level.AddObject(int.Parse(parts[0]), int.Parse(parts[1]), type.Value))
-                    return null;
+                for (var i = 1; i < lines.Length; i++)
+                {
+                    var parts = lines[i].Split(' ');
+                    var type = FromName(parts[2]);
+                    if (type == null)
+                        return null;
+
+                    if (!level.AddObject(int.Parse(parts[0]), int.Parse(parts[1]), type.Value))
+                        return null;
+                }
+
+                return level;
             }
 
-            return level;
+            // Старый формат: матрица из символов P, B, # и .
+            var oldLevel = new Level(name, lines.Length, lines[0].Length);
+
+            for (var y = 0; y < lines.Length; y++)
+            {
+                for (var x = 0; x < lines[y].Length; x++)
+                {
+                    var symbol = lines[y][x];
+
+                    if (symbol == 'P')
+                        oldLevel.AddObject(x, y, CellType.Player);
+                    else if (symbol == 'B')
+                        oldLevel.AddObject(x, y, CellType.Box);
+                    else if (symbol == '#')
+                        oldLevel.AddObject(x, y, CellType.Wall);
+                }
+            }
+
+            return oldLevel;
         }
         catch
         {

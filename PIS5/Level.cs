@@ -5,7 +5,7 @@ public class Level
     public string Name { get; }
     public int Height { get; }
     public int Width { get; }
-    public List<LevelObject> Objects { get; } = new List<LevelObject>();
+    public List<LevelObject> Objects { get; } = [];
 
     public Level(string name, int height, int width)
     {
@@ -47,13 +47,12 @@ public class Level
         return true;
     }
 
-    public bool RemoveObject(int x, int y)
+    public void RemoveObject(int x, int y)
     {
         var obj = GetObject(x, y);
         if (obj == null)
-            return false;
-
+            return;
+        
         Objects.Remove(obj);
-        return true;
     }
 }
