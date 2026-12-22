@@ -50,12 +50,27 @@ public class LevelStorageTests : IDisposable
 
         var loaded = _storage.Load("test");
 
-        Assert.Equal("test", loaded.Name);
+        Assert.NotNull(loaded);
+        Assert.Equal("test", loaded!.Name);
         Assert.Equal(2, loaded.Height);
         Assert.Equal(3, loaded.Width);
         Assert.Equal(CellType.Player, loaded.GetCell(0, 0));
         Assert.Equal(CellType.Box, loaded.GetCell(1, 0));
         Assert.Equal(CellType.Wall, loaded.GetCell(0, 1));
+    }
+
+    [Fact]
+    public void Load_MissingLevel_ReturnsNull()
+    {
+        Assert.Null(_storage.Load("missing"));
+    }
+
+    [Fact]
+    public void Save_InvalidName_ReturnsFalse()
+    {
+        var level = new Level("", 1, 1);
+
+        Assert.False(_storage.Save(level));
     }
 
     [Fact]

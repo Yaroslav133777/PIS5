@@ -57,11 +57,23 @@ public class LevelTests
     }
 
     [Fact]
-    public void SetCell_SecondPlayer_Throws()
+    public void SetCell_SecondPlayer_ReturnsFalse()
     {
         var level = new Level("test", 2, 2);
         level.SetCell(0, 0, CellType.Player);
 
-        Assert.Throws<InvalidOperationException>(() => level.SetCell(1, 0, CellType.Player));
+        var result = level.SetCell(1, 0, CellType.Player);
+
+        Assert.False(result);
+        Assert.Equal(CellType.Empty, level.GetCell(1, 0));
+    }
+
+    [Fact]
+    public void SetCell_OutsideField_ReturnsFalse()
+    {
+        var level = new Level("test", 2, 2);
+
+        Assert.False(level.SetCell(2, 0, CellType.Wall));
+        Assert.False(level.SetCell(0, 2, CellType.Wall));
     }
 }

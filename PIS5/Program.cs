@@ -15,7 +15,7 @@ public class Program
             Console.Write("Выберите пункт: ");
 
             var input = Console.ReadLine();
-            if (input is null)
+            if (input == null)
                 return;
 
             Console.WriteLine();
@@ -41,26 +41,22 @@ public class Program
     private static void AddLevel(LevelStorage storage)
     {
         var name = ReadName(storage);
-        if (name is null)
+        if (name == null)
             return;
 
         var height = ReadInt("Высота поля: ", 1, int.MaxValue);
-        if (height is null)
+        if (height == null)
             return;
 
         var width = ReadInt("Ширина поля: ", 1, int.MaxValue);
-        if (width is null)
+        if (width == null)
             return;
 
         var level = new Level(name, height.Value, width.Value);
 
-        try
+        if (!storage.Save(level))
         {
-            storage.Save(level);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Console.WriteLine($"Не удалось сохранить уровень: {ex.Message}");
+            Console.WriteLine("Не удалось сохранить уровень.");
             return;
         }
 
@@ -70,16 +66,12 @@ public class Program
     private static void DeleteLevel(LevelStorage storage)
     {
         var name = ChooseLevel(storage, "Какой уровень удалить?");
-        if (name is null)
+        if (name == null)
             return;
 
-        try
+        if (!storage.Delete(name))
         {
-            storage.Delete(name);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Console.WriteLine($"Не удалось удалить уровень: {ex.Message}");
+            Console.WriteLine("Не удалось удалить уровень.");
             return;
         }
 
@@ -89,17 +81,13 @@ public class Program
     private static void EditLevel(LevelStorage storage)
     {
         var name = ChooseLevel(storage, "Какой уровень изменить?");
-        if (name is null)
+        if (name == null)
             return;
 
-        Level level;
-        try
+        var level = storage.Load(name);
+        if (level == null)
         {
-            level = storage.Load(name);
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
-        {
-            Console.WriteLine($"Не удалось загрузить уровень: {ex.Message}");
+            Console.WriteLine("Не удалось загрузить уровень.");
             return;
         }
 
@@ -110,11 +98,11 @@ public class Program
             PrintLevel(level);
 
             var x = ReadInt("x (-1 — закончить): ", -1, level.Width - 1);
-            if (x is null || x == -1)
+            if (x == null || x == -1)
                 break;
 
             var y = ReadInt($"y (0..{level.Height - 1}): ", 0, level.Height - 1);
-            if (y is null)
+            if (y == null)
                 break;
 
             var current = level.GetCell(x.Value, y.Value);
@@ -124,7 +112,7 @@ public class Program
             Console.WriteLine("3. Изменить объект");
 
             var action = ReadInt("Действие (0 — отмена): ", 0, 3);
-            if (action is null)
+            if (action == null)
                 break;
             if (action.Value == 0)
                 continue;
@@ -149,17 +137,16 @@ public class Program
             }
 
             var newType = AskObjectType();
-            if (newType is null)
+            if (newType == null)
                 continue;
 
-            try
+            if (level.SetCell(x.Value, y.Value, newType.Value))
             {
-                level.SetCell(x.Value, y.Value, newType.Value);
                 changed = true;
             }
-            catch (InvalidOperationException ex)
+            else
             {
-                Console.WriteLine(ex.Message);
+                Console.WriteLine("Не удалось поставить объект: в уровне уже есть игрок.");
             }
         }
 
@@ -169,13 +156,9 @@ public class Program
             return;
         }
 
-        try
+        if (!storage.Save(level))
         {
-            storage.Save(level);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Console.WriteLine($"Не удалось сохранить уровень: {ex.Message}");
+            Console.WriteLine("Не удалось сохранить изменения.");
             return;
         }
 
@@ -196,7 +179,7 @@ public class Program
             Console.WriteLine($"{i + 1}. {names[i]}");
 
         var number = ReadInt("Номер уровня (0 — отмена): ", 0, names.Count);
-        if (number is null || number == 0)
+        if (number == null || number == 0)
             return null;
 
         return names[number.Value - 1];
@@ -208,7 +191,7 @@ public class Program
         {
             Console.Write("Название уровня: ");
             var input = Console.ReadLine();
-            if (input is null)
+            if (input == null)
                 return null;
 
             var name = input.Trim();
@@ -232,15 +215,15 @@ public class Program
     {
         Console.WriteLine("Тип объекта: 1 — игрок (P), 2 — ящик (B), 3 — стена (#).");
         var choice = ReadInt("Тип: ", 1, 3);
-        if (choice is null)
+        if (choice == null)
             return null;
 
-        return choice.Value switch
-        {
-            1 => CellType.Player,
-            2 => CellType.Box,
-            _ => CellType.Wall
-        };
+        if (choice.Value == 1)
+            return CellType.Player;
+        if (choice.Value == 2)
+            return CellType.Box;
+
+        return CellType.Wall;
     }
 
     private static int? ReadInt(string prompt, int min, int max)
@@ -249,7 +232,7 @@ public class Program
         {
             Console.Write(prompt);
             var input = Console.ReadLine();
-            if (input is null)
+            if (input == null)
                 return null;
 
             if (int.TryParse(input.Trim(), out var value) && value >= min && value <= max)
