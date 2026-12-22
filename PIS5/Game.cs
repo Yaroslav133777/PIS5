@@ -16,6 +16,7 @@ public class Game
             Console.WriteLine("1. Добавить уровень");
             Console.WriteLine("2. Удалить уровень");
             Console.WriteLine("3. Изменить уровень");
+            Console.WriteLine("4.Выход");
 
             var input = (Console.ReadLine() ?? "").Trim();
 
@@ -31,6 +32,9 @@ public class Game
                     break;
                 case "3":
                     EditLevel();
+                    break;
+                case "4":
+                    Environment.Exit(0);
                     break;
                 default:
                     Console.WriteLine("Нет такого пункта меню.");
