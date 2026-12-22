@@ -54,14 +54,11 @@ public class Game
         var level = new Level(name, height.Value, width.Value);
 
         Console.WriteLine("Добавляйте объекты в формате: x y имя (игрок, стена, ящик).");
-        Console.WriteLine("Для завершения введите «нет».");
 
         while (true)
         {
-            Console.Write("Объект: ");
+            Console.Write("Объект (x y имя): ");
             var input = Console.ReadLine()!.Trim();
-            if (input.ToLower() == "нет")
-                break;
 
             string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length != 3)
@@ -88,7 +85,13 @@ public class Game
             if (!level.SetCell(x, y, type.Value))
             {
                 Console.WriteLine("Не удалось поставить объект.");
+                continue;
             }
+
+            Console.Write("Добавить ещё объект? (да/нет): ");
+            var answer = Console.ReadLine()!.Trim().ToLower();
+            if (answer == "нет")
+                break;
         }
 
         if (!_storage.Save(level))
