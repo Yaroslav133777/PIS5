@@ -105,8 +105,10 @@ public class LevelStorage
         return names;
     }
 
-    public static char ToChar(CellType cellType)
+    public static char ToChar(CellType? cellType)
     {
+        if (cellType == null)
+            return '.';
         if (cellType == CellType.Player)
             return 'P';
         if (cellType == CellType.Box)

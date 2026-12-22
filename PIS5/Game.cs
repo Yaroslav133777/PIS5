@@ -116,13 +116,13 @@ public class Game
             if (action.Value == 0)
                 continue;
 
-            if (action.Value == 1 && current != CellType.Empty)
+            if (action.Value == 1 && current != null)
             {
                 Console.WriteLine("Клетка уже занята. Для замены объекта выберите «Изменить объект».");
                 continue;
             }
 
-            if ((action.Value == 2 || action.Value == 3) && current == CellType.Empty)
+            if ((action.Value == 2 || action.Value == 3) && current == null)
             {
                 Console.WriteLine("В клетке нет объекта.");
                 continue;
@@ -130,7 +130,7 @@ public class Game
 
             if (action.Value == 2)
             {
-                level.SetCell(x.Value, y.Value, CellType.Empty);
+                level.RemoveCell(x.Value, y.Value);
                 changed = true;
                 continue;
             }

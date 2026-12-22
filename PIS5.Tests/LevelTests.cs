@@ -24,7 +24,7 @@ public class LevelTests
         {
             for (var x = 0; x < level.Width; x++)
             {
-                Assert.Equal(CellType.Empty, level.GetCell(x, y));
+                Assert.Null(level.GetCell(x, y));
             }
         }
     }
@@ -52,8 +52,8 @@ public class LevelTests
         level.SetCell(1, 1, CellType.Box);
         Assert.Equal(CellType.Box, level.GetCell(1, 1));
 
-        level.SetCell(1, 1, CellType.Empty);
-        Assert.Equal(CellType.Empty, level.GetCell(1, 1));
+        level.RemoveCell(1, 1);
+        Assert.Null(level.GetCell(1, 1));
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class LevelTests
         var result = level.SetCell(1, 0, CellType.Player);
 
         Assert.False(result);
-        Assert.Equal(CellType.Empty, level.GetCell(1, 0));
+        Assert.Null(level.GetCell(1, 0));
     }
 
     [Fact]

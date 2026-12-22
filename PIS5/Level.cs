@@ -2,7 +2,7 @@ namespace PIS5;
 
 public class Level
 {
-    private readonly CellType[,] _cells;
+    private readonly CellType?[,] _cells;
 
     public string Name { get; }
     public int Height { get; }
@@ -13,13 +13,13 @@ public class Level
         Name = name;
         Height = height;
         Width = width;
-        _cells = new CellType[height, width];
+        _cells = new CellType?[height, width];
     }
 
-    public CellType GetCell(int x, int y)
+    public CellType? GetCell(int x, int y)
     {
         if (x < 0 || x >= Width || y < 0 || y >= Height)
-            return CellType.Empty;
+            return null;
 
         return _cells[y, x];
     }
@@ -44,5 +44,13 @@ public class Level
 
         _cells[y, x] = cellType;
         return true;
+    }
+
+    public void RemoveCell(int x, int y)
+    {
+        if (x < 0 || x >= Width || y < 0 || y >= Height)
+            return;
+
+        _cells[y, x] = null;
     }
 }
