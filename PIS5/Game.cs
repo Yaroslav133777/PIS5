@@ -201,7 +201,7 @@ public class Game
         for (var i = 0; i < level.Objects.Count; i++)
         {
             var obj = level.Objects[i];
-            Console.WriteLine($"{i + 1} {obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
+            Console.WriteLine($"{i + 1}) {obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
         }
     }
 }
