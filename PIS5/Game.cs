@@ -162,9 +162,7 @@ public class Game
         }
 
         var obj = level.Objects[number - 1];
-        obj.X = int.Parse(parts[0]);
-        obj.Y = int.Parse(parts[1]);
-        obj.Type = type.Value;
+        level.ChangeObject(obj, int.Parse(parts[0]), int.Parse(parts[1]), type.Value);
 
         _storage.Save(level);
 

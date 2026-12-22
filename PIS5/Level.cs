@@ -34,17 +34,11 @@ public class Level
         return true;
     }
 
-    public bool ChangeObject(int x, int y, CellType cellType)
+    public void ChangeObject(LevelObject obj, int x, int y, CellType cellType)
     {
-        var obj = GetObject(x, y);
-        if (obj == null)
-            return false;
-
-        if (cellType == CellType.Player && obj.Type != CellType.Player && Objects.Exists(o => o.Type == CellType.Player))
-            return false;
-
+        obj.X = x;
+        obj.Y = y;
         obj.Type = cellType;
-        return true;
     }
 
     public void RemoveObject(int x, int y)

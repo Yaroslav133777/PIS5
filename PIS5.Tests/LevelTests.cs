@@ -33,11 +33,17 @@ public class LevelTests
         var level = new Level("test", 2, 2);
 
         level.AddObject(2, 2, CellType.Wall);
-        level.ChangeObject(2, 2, CellType.Box);
-        Assert.Equal(CellType.Box, level.GetObject(2, 2)?.Type);
 
-        level.RemoveObject(2, 2);
+        var obj = level.GetObject(2, 2);
+        Assert.NotNull(obj);
+
+        level.ChangeObject(obj, 1, 1, CellType.Box);
+
+        Assert.Equal(CellType.Box, level.GetObject(1, 1)?.Type);
         Assert.Null(level.GetObject(2, 2));
+
+        level.RemoveObject(1, 1);
+        Assert.Null(level.GetObject(1, 1));
     }
 
     [Fact]
