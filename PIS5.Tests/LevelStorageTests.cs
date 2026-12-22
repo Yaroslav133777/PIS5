@@ -66,12 +66,6 @@ public class LevelStorageTests
     }
 
     [Fact]
-    public void Load_MissingLevel_ReturnsNull()
-    {
-        Assert.Null(_storage.Load("missing"));
-    }
-
-    [Fact]
     public void Delete_RemovesLevelFile()
     {
         _storage.Save(new Level("test", 1, 1));

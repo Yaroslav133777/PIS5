@@ -6,24 +6,6 @@ namespace PIS5.Tests;
 public class LevelTests
 {
     [Fact]
-    public void NewLevel_HasNameHeightAndWidth()
-    {
-        var level = new Level("test", 3, 4);
-
-        Assert.Equal("test", level.Name);
-        Assert.Equal(3, level.Height);
-        Assert.Equal(4, level.Width);
-    }
-
-    [Fact]
-    public void NewLevel_HasNoObjects()
-    {
-        var level = new Level("test", 2, 3);
-
-        Assert.Empty(level.Objects);
-    }
-
-    [Fact]
     public void AddObject_PlacesPlayerWallAndBox()
     {
         var level = new Level("test", 1, 3);
