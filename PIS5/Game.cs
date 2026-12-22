@@ -127,82 +127,35 @@ public class Game
             return;
         }
 
-        var changed = false;
+        PrintLevel(level);
 
-        while (true)
+        if (level.Objects.Count == 0)
         {
-            PrintLevel(level);
-
-            var x = ReadInt("x (-1 — закончить): ");
-            if (x == -1)
-                break;
-
-            var y = ReadInt("y: ");
-
-            var current = level.GetObject(x, y);
-            if (current == null)
-                Console.WriteLine($"В клетке ({x}, {y}): пусто");
-            else
-                Console.WriteLine($"В клетке ({x}, {y}): {LevelStorage.ToName(current.Type)}");
-
-            Console.WriteLine("1. Добавить объект");
-            Console.WriteLine("2. Удалить объект");
-            Console.WriteLine("3. Изменить объект");
-
-            var action = ReadInt("Действие (0 — отмена): ");
-            if (action == 0)
-                continue;
-
-            if (action == 1 && current != null)
-            {
-                Console.WriteLine("Клетка уже занята.");
-                continue;
-            }
-
-            if ((action == 2 || action == 3) && current == null)
-            {
-                Console.WriteLine("В клетке нет объекта.");
-                continue;
-            }
-
-            if (action == 2)
-            {
-                level.RemoveObject(x, y);
-                changed = true;
-                continue;
-            }
-
-            var newType = AskObjectType();
-
-            if (action == 1)
-            {
-                if (level.AddObject(x, y, newType))
-                    changed = true;
-                else
-                    Console.WriteLine("Не удалось поставить объект.");
-            }
-            else
-            {
-                if (level.ChangeObject(x, y, newType))
-                    changed = true;
-                else
-                    Console.WriteLine("Не удалось изменить объект.");
-            }
-        }
-
-        if (!changed)
-        {
-            Console.WriteLine("Изменений нет.");
+            Console.WriteLine("Объектов нет.");
             return;
         }
 
-        if (!_storage.Save(level))
+        var number = ReadInt("Номер объекта: ");
+
+        Console.Write("Новая строка (x y имя): ");
+        var input = (Console.ReadLine() ?? "").Trim();
+        var parts = input.Split(' ');
+
+        var type = LevelStorage.FromName(parts[2]);
+        if (type == null)
         {
-            Console.WriteLine("Не удалось сохранить изменения.");
+            Console.WriteLine("Неизвестный объект.");
             return;
         }
 
-        Console.WriteLine($"Изменения сохранены в levels/{name}.txt.");
+        var obj = level.Objects[number - 1];
+        obj.X = int.Parse(parts[0]);
+        obj.Y = int.Parse(parts[1]);
+        obj.Type = type.Value;
+
+        _storage.Save(level);
+
+        Console.WriteLine("Уровень изменён.");
     }
 
     private string ChooseLevel(string title)
@@ -225,24 +178,6 @@ public class Game
         return names[number - 1];
     }
 
-    private CellType AskObjectType()
-    {
-        while (true)
-        {
-            Console.WriteLine("Тип объекта: 1 — игрок, 2 — ящик, 3 — стена.");
-            var choice = ReadInt("Тип: ");
-
-            if (choice == 1)
-                return CellType.Player;
-            if (choice == 2)
-                return CellType.Box;
-            if (choice == 3)
-                return CellType.Wall;
-
-            Console.WriteLine("Нет такого типа.");
-        }
-    }
-
     private int ReadInt(string prompt)
     {
         while (true)
@@ -263,13 +198,10 @@ public class Game
         Console.WriteLine();
         Console.WriteLine($"Уровень \"{level.Name}\" ({level.Width}x{level.Height}):");
 
-        if (level.Objects.Count == 0)
+        for (var i = 0; i < level.Objects.Count; i++)
         {
-            Console.WriteLine("Объектов нет.");
-            return;
+            var obj = level.Objects[i];
+            Console.WriteLine($"{i + 1} {obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
         }
-
-        foreach (var obj in level.Objects)
-            Console.WriteLine($"{obj.X} {obj.Y} {LevelStorage.ToName(obj.Type)}");
     }
 }
