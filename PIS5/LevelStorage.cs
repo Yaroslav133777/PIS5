@@ -14,36 +14,8 @@ public class LevelStorage
         get { return Path.Combine(_rootDirectory, "levels"); }
     }
 
-    public static bool IsValidLevelName(string name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-            return false;
-
-        if (name == "." || name == "..")
-            return false;
-
-        foreach (char symbol in Path.GetInvalidFileNameChars())
-        {
-            if (name.Contains(symbol))
-                return false;
-        }
-
-        return true;
-    }
-
-    public bool LevelExists(string name)
-    {
-        if (!IsValidLevelName(name))
-            return false;
-
-        return File.Exists(GetLevelPath(name));
-    }
-
     public bool Save(Level level)
     {
-        if (level == null || !IsValidLevelName(level.Name))
-            return false;
-
         try
         {
             Directory.CreateDirectory(LevelsDirectory);
@@ -70,48 +42,23 @@ public class LevelStorage
 
     public Level? Load(string name)
     {
-        if (!IsValidLevelName(name))
-            return null;
-
-        string path = GetLevelPath(name);
-        if (!File.Exists(path))
-            return null;
-
         try
         {
-            string[] lines = File.ReadAllLines(path);
-            if (lines.Length == 0)
-                return null;
-
+            string[] lines = File.ReadAllLines(GetLevelPath(name));
             int width = lines[0].Length;
-            if (width == 0)
-                return null;
-
             var level = new Level(name, lines.Length, width);
 
             for (int y = 0; y < lines.Length; y++)
             {
-                if (lines[y].Length != width)
-                    return null;
-
-                for (int x = 0; x < width; x++)
+                for (int x = 0; x < lines[y].Length; x++)
                 {
                     char symbol = lines[y][x];
-
-                    CellType cell;
-                    if (symbol == '.')
-                        cell = CellType.Empty;
-                    else if (symbol == 'P')
-                        cell = CellType.Player;
+                    if (symbol == 'P')
+                        level.SetCell(x, y, CellType.Player);
                     else if (symbol == 'B')
-                        cell = CellType.Box;
+                        level.SetCell(x, y, CellType.Box);
                     else if (symbol == '#')
-                        cell = CellType.Wall;
-                    else
-                        return null;
-
-                    if (!level.SetCell(x, y, cell))
-                        return null;
+                        level.SetCell(x, y, CellType.Wall);
                 }
             }
 
@@ -125,16 +72,9 @@ public class LevelStorage
 
     public bool Delete(string name)
     {
-        if (!IsValidLevelName(name))
-            return false;
-
-        string path = GetLevelPath(name);
-        if (!File.Exists(path))
-            return false;
-
         try
         {
-            File.Delete(path);
+            File.Delete(GetLevelPath(name));
             return true;
         }
         catch
@@ -149,15 +89,10 @@ public class LevelStorage
 
         try
         {
-            if (!Directory.Exists(LevelsDirectory))
-                return names;
-
             string[] files = Directory.GetFiles(LevelsDirectory, "*.txt");
             foreach (string file in files)
             {
-                string name = Path.GetFileNameWithoutExtension(file);
-                if (!string.IsNullOrEmpty(name))
-                    names.Add(name);
+                names.Add(Path.GetFileNameWithoutExtension(file));
             }
 
             names.Sort();

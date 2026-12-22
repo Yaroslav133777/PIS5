@@ -13,19 +13,15 @@ public class Game
     {
         while (true)
         {
-            Console.WriteLine();
             Console.WriteLine("1. Добавить уровень");
             Console.WriteLine("2. Удалить уровень");
             Console.WriteLine("3. Изменить уровень");
-            Console.Write("Выберите пункт: ");
 
-            var input = Console.ReadLine();
-            if (input == null)
-                return;
+            var input = Console.ReadLine().Trim();
 
             Console.WriteLine();
 
-            switch (input.Trim())
+            switch (input)
             {
                 case "1":
                     AddLevel();
@@ -46,8 +42,6 @@ public class Game
     private void AddLevel()
     {
         var name = ReadName();
-        if (name == null)
-            return;
 
         var height = ReadInt("Высота поля: ", 1, int.MaxValue);
         if (height == null)
@@ -190,30 +184,10 @@ public class Game
         return names[number.Value - 1];
     }
 
-    private string? ReadName()
+    private string ReadName()
     {
-        while (true)
-        {
-            Console.Write("Название уровня: ");
-            var input = Console.ReadLine();
-            if (input == null)
-                return null;
-
-            var name = input.Trim();
-            if (!LevelStorage.IsValidLevelName(name))
-            {
-                Console.WriteLine("Недопустимое название. Попробуйте ещё раз.");
-                continue;
-            }
-
-            if (_storage.LevelExists(name))
-            {
-                Console.WriteLine("Уровень с таким названием уже существует.");
-                continue;
-            }
-
-            return name;
-        }
+        Console.Write("Название уровня: ");
+        return Console.ReadLine().Trim();
     }
 
     private CellType? AskObjectType()

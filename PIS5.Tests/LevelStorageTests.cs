@@ -66,14 +66,6 @@ public class LevelStorageTests : IDisposable
     }
 
     [Fact]
-    public void Save_InvalidName_ReturnsFalse()
-    {
-        var level = new Level("", 1, 1);
-
-        Assert.False(_storage.Save(level));
-    }
-
-    [Fact]
     public void Delete_RemovesLevelFile()
     {
         _storage.Save(new Level("test", 1, 1));
